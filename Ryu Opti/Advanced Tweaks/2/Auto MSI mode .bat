@@ -1,14 +1,7 @@
 <# : batch header
 @echo off
 setlocal
-:: Check for Administrator privileges
-net session >nul 2>&1
-if %errorlevel% neq 0 (
-    echo [!] ERROR: Please right-click this batch file and select "Run as administrator".
-    echo.
-    pause
-    exit /b
-)
+
 title PCI Device MSI Mode, Priority and Core Manager (Created by Ryu)
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Invoke-Expression ([System.IO.File]::ReadAllText('%~f0'))"
 exit /b
