@@ -8,7 +8,7 @@ if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
 $repoOwner = "Ryu0833"
 $repoName  = "Ryu-s-opti"
 $branch    = "master"
-$version    = "1.4.0"
+$version    = "1.4.1"
 
 #  options 
 $scripts = @(
@@ -35,20 +35,8 @@ $scripts = @(
     @{ 
         Name     = "Ryu Tuto"
         Type     = "RepoScript"
-        Folder   = "Ryu Opti/5"
-        FileName = "opti2.bat" 
-    },
-    @{ 
-        Name     = "Basic Opti"
-        Type     = "RepoScript"
-        Folder   = "Ryu Opti/4"
-        FileName = "opti1.bat" 
-    },
-    @{ 
-        Name     = "Shader Cache Cleanup(Safe mode)"
-        Type     = "RepoScript"
         Folder   = "Ryu Opti/3"
-        FileName = "clearshader.bat" 
+        FileName = "opti1.bat" 
     },
     @{ 
         Name     = "Timer Resolution Script(Windows 11 only\PC restart)"

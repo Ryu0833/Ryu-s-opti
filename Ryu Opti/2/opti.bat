@@ -12,6 +12,8 @@ cls
 echo rak baghi dir :
 echo  1 - Opti
 echo  2 - Network Opti
+echo  3 - Basic Optimization
+echo  4 - GPU Shader Cache Cleanup
 echo  0 - exit 
 
 echo ================================
@@ -20,10 +22,107 @@ set /p choice="Select number: "
 if "%choice%"=="0" goto exitmsg1
 if "%choice%"=="1" goto opti0  
 if "%choice%"=="2" goto nett
+if "%choice%"=="3" goto Bopti  
+if "%choice%"=="4" goto gpushader
 
-
+::Opti#################################################################################################################################################################################################################################
 :opti0
 cls
+
+REM ; Accounts Tab ( Disable Syncing )
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync" /v "SyncPolicy" /t REG_DWORD /d "5" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Personalization" /v "Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\BrowserSettings" /v "Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Credentials" /v "Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Accessibility" /v "Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\SettingSync\Groups\Windows" /v "Enabled" /t REG_DWORD /d "0" /f
+
+REM ; Ease of Access Tab ( Disable Ease Of Access Features )
+Reg.exe add "HKCU\Control Panel\Accessibility\MouseKeys" /v "Flags" /t REG_SZ /d "0" /f
+Reg.exe add "HKCU\Control Panel\Accessibility\StickyKeys" /v "Flags" /t REG_SZ /d "0" /f
+Reg.exe add "HKCU\Control Panel\Accessibility\Keyboard Response" /v "Flags" /t REG_SZ /d "0" /f
+Reg.exe add "HKCU\Control Panel\Accessibility\ToggleKeys" /v "Flags" /t REG_SZ /d "0" /f
+REM ; Privacy Tab
+REM ; General Tab
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo" /v "Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\Control Panel\International\User Profile" /v "HttpAcceptLanguageOptOut" /t REG_DWORD /d "1" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v "Start_TrackProgs" /t REG_DWORD /d "0" /f
+REM ; Speech Tab
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Speech_OneCore\Settings\OnlineSpeechPrivacy" /v "HasAccepted" /t REG_DWORD /d "0" /f
+REM ; Inking & Typing Personalization Tab
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Personalization\Settings" /v "AcceptedPrivacyPolicy" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\InputPersonalization" /v "RestrictImplicitInkCollection" /t REG_DWORD /d "1" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\InputPersonalization" /v "RestrictImplicitTextCollection" /t REG_DWORD /d "1" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\InputPersonalization\TrainedDataStore" /v "HarvestContacts" /t REG_DWORD /d "0" /f
+REM ; Diagnostics & Feedback Tab
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack" /v "ShowedToastAtLevel" /t REG_DWORD /d "1" /f
+Reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection" /v "AllowTelemetry" /t REG_DWORD /d "0" /f
+Reg.exe add "HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection" /v "AllowTelemetry" /t REG_DWORD /d "0" /f
+Reg.exe add "HKLM\SOFTWARE\Policies\Microsoft\Windows\DataCollection" /v "AllowDeviceNameInTelemetry" /t REG_DWORD /d "0" /f
+Reg.exe add "HKLM\SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Policies\DataCollection" /v "AllowTelemetry" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy" /v "TailoredExperiencesWithDiagnosticDataEnabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Diagnostics\DiagTrack\EventTranscriptKey" /v "EnableEventTranscript" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Siuf\Rules" /v "NumberOfSIUFInPeriod" /t REG_DWORD /d "0" /f
+Reg.exe delete "HKCU\SOFTWARE\Microsoft\Siuf\Rules" /v "PeriodInNanoSeconds" /f
+REM ; Activity History Tab
+Reg.exe add "HKLM\SOFTWARE\Policies\Microsoft\Windows\System" /v "PublishUserActivities" /t REG_DWORD /d "0" /f
+Reg.exe add "HKLM\SOFTWARE\Policies\Microsoft\Windows\System" /v "UploadUserActivities" /t REG_DWORD /d "0" /f
+
+REM ; Disable Notifications - Location - App Diagnostics - Account Info Access
+Reg.exe add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userNotificationListener" /v "Value" /t REG_SZ /d "Deny" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\location" /v "Value" /t REG_SZ /d "Deny" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\appDiagnostics" /v "Value" /t REG_SZ /d "Deny" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\userAccountInformation" /v "Value" /t REG_SZ /d "Deny" /f
+REM ; Disable Let Unnecessary Apps Run In The Background
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" /v "GlobalUserDisabled" /t REG_DWORD /d "1" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Search" /v "BackgroundAppGlobalToggle" /t REG_DWORD /d "0" /f
+REM ; Disable Show me suggested content in the settings app.
+REM ; Disable Show me the windows welcome experience after updates.
+REM ; Disable Show suggestions in start.
+REM ; Disable Get fun facts and tips, etc. on lock screen.
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-338393Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-353694Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-353696Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-338387Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-338389Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-310093Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-338388Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContent-314563Enabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "RotatingLockScreenOverlayEnabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "RotatingLockScreenEnabled" /t REG_DWORD /d "0" /f
+REM ; Disable Auto installation of unnecessary bloatware.
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "ContentDeliveryAllowed" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "OemPreInstalledAppsEnabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "PreInstalledAppsEnabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "PreInstalledAppsEverEnabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SilentInstalledAppsEnabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SoftLandingEnabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SubscribedContentEnabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "FeatureManagementEnabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "SystemPaneSuggestionsEnabled" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager" /v "RemediationRequired" /t REG_DWORD /d "0" /f
+Reg.exe delete "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\Subscriptions" /f
+Reg.exe delete "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager\SuggestedApps" /f
+REM ; Disable File Explorer Ads (OneDrive, New Features etc.)
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced" /v "ShowSyncProviderNotifications" /t REG_DWORD /d "0" /f
+REM ; Disable "Get even more out of Windows"
+Reg.exe add "HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\UserProfileEngagement" /v "ScoobeSystemSettingEnabled" /t REG_DWORD /d "0" /f
+REM ; Disable Windows Spotlight Features
+REM ; Disable Third Party Suggestions
+REM ; Disable More Telemetry Features
+Reg.exe add "HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "ConfigureWindowsSpotlight" /t REG_DWORD /d "2" /f
+Reg.exe add "HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "IncludeEnterpriseSpotlight" /t REG_DWORD /d "0" /f
+Reg.exe add "HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableWindowsSpotlightFeatures" /t REG_DWORD /d "1" /f
+Reg.exe add "HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableWindowsSpotlightWindowsWelcomeExperience" /t REG_DWORD /d "1" /f
+Reg.exe add "HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableWindowsSpotlightOnActionCenter" /t REG_DWORD /d "1" /f
+Reg.exe add "HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableWindowsSpotlightOnSettings" /t REG_DWORD /d "1" /f
+Reg.exe add "HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableThirdPartySuggestions" /t REG_DWORD /d "1" /f
+Reg.exe add "HKCU\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableTailoredExperiencesWithDiagnosticData" /t REG_DWORD /d "1" /f
+REM ; Disable Third Party Suggestions
+REM ; Disable app suggestions on start
+Reg.exe add "HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableThirdPartySuggestions" /t REG_DWORD /d "1" /f
+Reg.exe add "HKLM\SOFTWARE\Policies\Microsoft\Windows\CloudContent" /v "DisableWindowsConsumerFeatures" /t REG_DWORD /d "1" /f
+
 
 
 :: Microsoft Edge - Debloat
@@ -168,6 +267,7 @@ Reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v "PagingFiles" /t REG_SZ /d "?:\pagefile.sys" /f
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v "ExistingPageFile" /t REG_SZ /d "C:\pagefile.sys" /f
 
+Reg add "HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl" /v "PriorityControl" /t REG_DWORD /d "32" /f
 Reg add "HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl" /v "Win32PrioritySeparation" /t REG_DWORD /d "38" /f
 
 netsh interface tcp set global autotuninglevel=enable
@@ -386,18 +486,16 @@ Reg add "HKCU\Control Panel\Mouse" /v "MouseThreshold2" /t REG_SZ /d "0" /f
 
 setlocal EnableExtensions EnableDelayedExpansion
 
-FOR /F "tokens=*" %%D IN ('reg query "HKLM\SYSTEM\CurrentControlSet\Enum\USB"') DO (
-    FOR /F "tokens=*" %%I IN ('reg query "%%D" 2^>NUL') DO (
+FOR /F "tokens=*" %%D IN ('reg query "HKLM\SYSTEM\CurrentControlSet\Enum\USB" /s /f "Device Parameters" /k 2^>NUL ^| FINDSTR /I "\\Device Parameters$"') DO (
 
-        REG ADD "%%I\Device Parameters" /F /V "EnhancedPowerManagementEnabled" /T REG_DWORD /D 0 >NUL 2>&1
-        REG ADD "%%I\Device Parameters" /F /V "AllowIdleIrpInD3"              /T REG_DWORD /D 0 >NUL 2>&1
-        REG ADD "%%I\Device Parameters" /F /V "SelectiveSuspendOn"           /T REG_DWORD /D 0 >NUL 2>&1
-        REG ADD "%%I\Device Parameters" /F /V "DeviceSelectiveSuspended"     /T REG_DWORD /D 0 >NUL 2>&1
-        REG ADD "%%I\Device Parameters" /F /V "SelectiveSuspendEnabled"     /T REG_DWORD /D 0 >NUL 2>&1
-        REG ADD "%%I\Device Parameters" /F /V "IdleInWorkingState"           /T REG_DWORD /D 0 >NUL 2>&1
+    REG ADD "%%D" /V "EnhancedPowerManagementEnabled" /T REG_DWORD /D 0 /F >NUL 2>&1
+    REG ADD "%%D" /V "AllowIdleIrpInD3" /T REG_DWORD /D 0 /F >NUL 2>&1
+    REG ADD "%%D" /V "SelectiveSuspendOn" /T REG_DWORD /D 0 /F >NUL 2>&1
+    REG ADD "%%D" /V "DeviceSelectiveSuspended" /T REG_DWORD /D 0 /F >NUL 2>&1
+    REG ADD "%%D" /V "SelectiveSuspendEnabled" /T REG_DWORD /D 0 /F >NUL 2>&1
+    REG ADD "%%D" /V "IdleInWorkingState" /T REG_DWORD /D 0 /F >NUL 2>&1
 
-        echo USB power management disabled for %%I
-    )
+    echo Processed: %%D
 )
 
 endlocal
@@ -448,6 +546,8 @@ set /p choice="Select number: "
 if "%choice%"=="1" goto nett
 if "%choice%"=="2" goto opti2
 
+
+::Network#############################################################################################################################################################################################################
 :nett
 
 
@@ -577,6 +677,258 @@ ipconfig/flushdns
 gpupdate /force
 
 goto main
+
+
+::Basic Optimization########################################################################################################################################################################################
+
+:Bopti
+cls
+setlocal EnableExtensions EnableDelayedExpansion
+
+echo Basic Optimization for Windows.
+pause
+
+
+goto main1
+
+:main1
+cls
+echo rak baghi dir :
+
+echo  1 - Scan System File(ta9der tawl)
+echo  2 - Microsoft Edge Remove/Restor
+echo  3 - Brave Browser Debloat (ida 3andk)
+echo  4 - Disable Windows Defender (9ader matkhdmch)
+echo  5 - Old Right-Click Menu (Only Windows 11)
+echo  0 - exit 
+
+echo ================================
+set /p choice="Select number: "
+
+if "%choice%"=="0" goto main
+if "%choice%"=="1" goto scanf
+if "%choice%"=="2" goto edge
+if "%choice%"=="3" goto brave
+if "%choice%"=="4" goto deff
+if "%choice%"=="5" goto rc
+
+:deff
+
+cls
+echo  1 - Disable Windows Defender
+echo  2 - Restor Windows Defender
+echo  0 - Main
+
+
+echo ================================
+set /p choice="Select number: "
+
+if "%choice%"=="1" goto dff0
+if "%choice%"=="2" goto dff1
+if "%choice%"=="0" goto main1
+
+
+:dff0
+cls
+echo Disable Windows Defender....
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows Defender" /v "DisableAntiSpyware" /t REG_DWORD /d 1 /f
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows Defender" /v "DisableAntiVirus" /t REG_DWORD /d 1 /f
+
+goto main1
+
+:dff1
+cls
+echo Restor Windows Defender....
+reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows Defender" /v "DisableAntiSpyware" /f
+reg delete "HKLM\SOFTWARE\Policies\Microsoft\Windows Defender" /v "DisableAntiVirus" /f
+
+goto main1
+
+:edge
+cls
+echo  1 - Microsoft Edge Remove
+echo  2 - Microsoft Edge Restor
+echo  0 - Main
+
+
+echo ================================
+set /p choice="Select number: "
+
+if "%choice%"=="1" goto edg0
+if "%choice%"=="2" goto edg1
+if "%choice%"=="0" goto main1
+
+:edg1
+cls
+@echo off
+echo Remove Microsoft Edge...
+winget install Microsoft.Edge --source winget
+echo.
+echo Installation complete.
+pause
+
+goto main1
+
+:edg0
+cls
+setlocal
+
+echo Looking for Microsoft Edge installer...
+set "edge_setup="
+
+:: Search for the setup.exe in the Edge Application folder
+for /f "delims=" %%I in ('dir /b /s /a-d "%ProgramFiles(x86)%\Microsoft\Edge\Application\setup.exe" 2^>nul') do (
+    set "edge_setup=%%I"
+)
+
+:: Check if the installer was found
+if not defined edge_setup (
+    echo Microsoft Edge is not installed.
+    pause
+    exit /b
+)
+
+:: Create the dummy folder and file to unlock the uninstaller
+if not exist "%SystemRoot%\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe" (
+    mkdir "%SystemRoot%\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe"
+)
+type nul > "%SystemRoot%\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdge.exe"
+
+:: Run the uninstaller silently
+echo Uninstalling Microsoft Edge...
+"%edge_setup%" --uninstall --system-level --force-uninstall --delete-profile
+
+echo Microsoft Edge was removed.
+pause
+
+goto main1
+
+:rc
+
+reg add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve
+taskkill /f /im explorer.exe
+start explorer.exe
+
+goto main1
+
+
+:brave
+cls
+echo  Debloat Brave...
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "BraveRewardsDisabled" /t REG_DWORD /d 1 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "BraveWalletDisabled" /t REG_DWORD /d 1 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "BraveVPNDisabled" /t REG_DWORD /d 1 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "BraveAIChatEnabled" /t REG_DWORD /d 0 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "BraveStatsPingEnabled" /t REG_DWORD /d 0 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "BraveNewsDisabled" /t REG_DWORD /d 1 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "BraveTalkDisabled" /t REG_DWORD /d 1 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "TorDisabled" /t REG_DWORD /d 1 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "BraveP3AEnabled" /t REG_DWORD /d 0 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "UrlKeyedAnonymizedDataCollectionEnabled" /t REG_DWORD /d 0 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "SafeBrowsingExtendedReportingEnabled" /t REG_DWORD /d 0 /f
+reg add "HKLM\SOFTWARE\Policies\BraveSoftware\Brave" /v "MetricsReportingEnabled" /t REG_DWORD /d 0 /f
+
+goto main1
+
+:scanf
+cls
+echo  Scan System File(This may take a while).... 
+DISM.exe /Online /Cleanup-image /Restorehealth
+sfc /scannow
+goto main1
+
+
+::GPU Shader Cache Cleanup########################################################################################################################################################################################
+:gpushader
+cls
+
+setlocal EnableDelayedExpansion
+
+echo =====================================================
+echo           GPU Shader Cache Cleanup
+echo =====================================================
+echo.
+echo Recommended usage:
+echo.
+echo 1. Run this script in Normal or SAFE MODE before installing
+echo    or updating your GPU drivers. SAFE MODE allows Windows
+echo    to remove more Shader Caches because GPU drivers are not
+echo    actively running or locking the cache files.
+echo.
+echo 2. If you have already installed your GPU drivers 
+echo    and you have stutter, frame pacing issues, glitches,
+echo    or occasional instability issues then you can also
+echo    run this Shader Cache cleaner to see if it solves
+echo    your problems. You should clean Shader Caches
+echo    before or right after each GPU driver update.
+echo.
+echo Run the Cleanup ?
+echo  1 - yes
+echo  2 - no 
+
+echo ================================
+set /p choice="Select number: "
+
+if "%choice%"=="1" goto cl
+if "%choice%"=="2" goto exit
+
+
+:cl
+cls
+echo.
+echo ==========================================
+echo        Clearing GPU Shader Caches
+echo ==========================================
+echo.
+
+:: Windows / DirectX
+del /q /s /f "%LOCALAPPDATA%\D3DSCache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\D3DSCache\*") do rmdir "%%p" /s /q >nul 2>&1
+del /q /s /f "%LOCALAPPDATA%\Temp\DXCache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\Temp\DXCache\*") do rmdir "%%p" /s /q >nul 2>&1
+del /q /s /f "%LOCALAPPDATA%\Microsoft\DirectX Shader Cache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\Microsoft\DirectX Shader Cache\*") do rmdir "%%p" /s /q >nul 2>&1
+
+:: Additional pipeline caches
+del /q /s /f "%LOCALAPPDATA%\Temp\D3DCache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\Temp\D3DCache\*") do rmdir "%%p" /s /q >nul 2>&1
+del /q /s /f "%LOCALAPPDATA%\Temp\NVIDIA Corporation\NV_Cache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\Temp\NVIDIA Corporation\NV_Cache\*") do rmdir "%%p" /s /q >nul 2>&1
+
+:: AMD caches
+del /q /s /f "%LOCALAPPDATA%\AMD\DXCache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\AMD\DXCache\*") do rmdir "%%p" /s /q >nul 2>&1
+del /q /s /f "%LOCALAPPDATA%\AMD\GLCache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\AMD\GLCache\*") do rmdir "%%p" /s /q >nul 2>&1
+del /q /s /f "%LOCALAPPDATA%\AMD\VkCache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\AMD\VkCache\*") do rmdir "%%p" /s /q >nul 2>&1
+
+:: NVIDIA caches
+del /q /s /f "%LOCALAPPDATA%\NVIDIA\DXCache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\NVIDIA\DXCache\*") do rmdir "%%p" /s /q >nul 2>&1
+del /q /s /f "%LOCALAPPDATA%\NVIDIA\GLCache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\NVIDIA\GLCache\*") do rmdir "%%p" /s /q >nul 2>&1
+del /q /s /f "%LOCALAPPDATA%\NVIDIA\VkCache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\NVIDIA\VkCache\*") do rmdir "%%p" /s /q >nul 2>&1
+del /q /s /f "%APPDATA%\NVIDIA\ComputeCache\*.*" >nul 2>&1
+for /d %%p in ("%APPDATA%\NVIDIA\ComputeCache\*") do rmdir "%%p" /s /q >nul 2>&1
+
+:: Intel cache
+del /q /s /f "%LOCALAPPDATA%\Intel\ShaderCache\*.*" >nul 2>&1
+for /d %%p in ("%LOCALAPPDATA%\Intel\ShaderCache\*") do rmdir "%%p" /s /q >nul 2>&1
+
+
+cls
+echo.
+echo ==========================================
+echo Cleanup complete
+echo ==========================================
+echo.
+echo.
+echo Adrob tala 3la TikTok w matnssach follow
+
+goto main
+
 
 :opti2
 
