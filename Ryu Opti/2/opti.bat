@@ -870,7 +870,7 @@ echo ================================
 set /p choice="Select number: "
 
 if "%choice%"=="1" goto cl
-if "%choice%"=="2" goto exit
+if "%choice%"=="2" goto main
 
 
 :cl
