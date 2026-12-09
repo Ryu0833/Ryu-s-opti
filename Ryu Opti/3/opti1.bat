@@ -92,6 +92,13 @@ exit
 
 :exitmsg1
 endlocal
+del /f /s /q "%TEMP%\*" >nul 2>&1
+
+echo echo Deleting temporary folders...
+
+for /d %%D in ("%TEMP%\*") do (
+    rd /s /q "%%D" 2>nul
+)
 cls
 echo Adrob tala 3la TikTok w matnssach follow
 pause

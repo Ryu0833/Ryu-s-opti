@@ -13,7 +13,7 @@ echo rak baghi dir :
 echo  1 - Opti
 echo  2 - Network Opti
 echo  3 - Basic Optimization
-echo  4 - GPU Shader Cache Cleanup
+echo  4 - Timer Resolution Script (Windows 11 only\PC restart)
 echo  0 - exit 
 
 echo ================================
@@ -23,7 +23,7 @@ if "%choice%"=="0" goto exitmsg1
 if "%choice%"=="1" goto opti0  
 if "%choice%"=="2" goto nett
 if "%choice%"=="3" goto Bopti  
-if "%choice%"=="4" goto gpushader
+if "%choice%"=="4" goto timer11
 
 ::Opti#################################################################################################################################################################################################################################
 :opti0
@@ -290,11 +290,11 @@ netsh interface tcp set global autotuninglevel=disable
 Reg add "HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl" /v "Win32PrioritySeparation" /t REG_DWORD /d "36" /f
 
 
-powershell -Command "$timer = Get-PnpDevice -Class System | Where-Object {$_.FriendlyName -like '*High precision event timer*'}; foreach ($m in $timer) { Disable-PnpDevice -InstanceId $m.InstanceId -Confirm:$false }"
+::powershell -Command "$timer = Get-PnpDevice -Class System | Where-Object {$_.FriendlyName -like '*High precision event timer*'}; foreach ($m in $timer) { Disable-PnpDevice -InstanceId $m.InstanceId -Confirm:$false }"
 
 ::bcdedit /set useplatformclock false
 bcdedit /set disabledynamictick yes
-bcdedit /set useplatformtick Yes
+::bcdedit /set useplatformtick Yes
 ::bcdedit /set tscsyncpolicy enhanced
 
 ::8gb8gb
@@ -466,6 +466,8 @@ endlocal
 
 ::Reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\EpicWebHelper.exe\PerfOptions" /v "CpuPriorityClass" /t REG_DWORD /d "2" /f
 Reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\discord.exe\PerfOptions" /v "CpuPriorityClass" /t REG_DWORD /d "5" /f
+Reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\msedgewebview2.exe\PerfOptions" /v "CpuPriorityClass" /t REG_DWORD /d "1" /f
+Reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\SearchHost.exe\PerfOptions" /v "CpuPriorityClass" /t REG_DWORD /d "1" /f
 ::Reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\csrss.exe\PerfOptions" /v "CpuPriorityClass" /t REG_DWORD /d "4" /f
 ::Reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\csrss.exe\PerfOptions" /v "IoPriority" /t REG_DWORD /d "3" /f
 ::Reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\dwm.exe\PerfOptions" /v "IoPriority" /t REG_DWORD /d "3" /f
@@ -700,6 +702,7 @@ echo  2 - Microsoft Edge Remove/Restor
 echo  3 - Brave Browser Debloat (ida 3andk)
 echo  4 - Disable Windows Defender (9ader matkhdmch)
 echo  5 - Old Right-Click Menu (Only Windows 11)
+echo  6 - GPU Shader Cache Cleanup
 echo  0 - exit 
 
 echo ================================
@@ -711,6 +714,7 @@ if "%choice%"=="2" goto edge
 if "%choice%"=="3" goto brave
 if "%choice%"=="4" goto deff
 if "%choice%"=="5" goto rc
+if "%choice%"=="5" goto gpushader
 
 :deff
 
@@ -930,6 +934,129 @@ echo Adrob tala 3la TikTok w matnssach follow
 goto main
 
 
+::TIMERRRRRR########################################################################################################################################################################################################################################################
+:timer11
+setlocal enabledelayedexpansion
+
+REM --- Définir les chemins ---
+set "BAT_DIR=%~dp0"
+set "EXE_NAME=SetTimerResolution.exe"
+set "EXE_URL=https://github.com/valleyofdoom/TimerResolution/releases/download/SetTimerResolution-v1.0.0/SetTimerResolution.exe"
+set "TARGET_EXE=C:\%EXE_NAME%"
+set "STARTUP_DIR=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup"
+set "SHORTCUT=%STARTUP_DIR%\SetTimerResolution.lnk"
+
+echo  1 - Install TimerResolution
+echo  2 - Restor 
+echo  0 - Exit
+echo ================================
+set /p choice="Select number: "
+
+if "%choice%"=="1" goto install
+if "%choice%"=="2" goto restore
+if "%choice%"=="0" goto main 
+
+
+:install
+cls
+echo  1 - 1ms(most stable recommended)
+echo  2 - 0.5ms(best perfermance mchi stable w ta9der dirlk problems sama fkahtrk kidirha) 
+echo ================================
+set /p choice="Select number: "
+
+if "%choice%"=="1" goto 1
+if "%choice%"=="2" goto 0.5
+
+:1
+REM . Supprimer le raccourci
+if exist "%SHORTCUT%" (
+    del /F /Q "%SHORTCUT%"
+    REM echo [OK] Raccourci supprimé.
+) else (
+     echo [INFO] Aucun raccourci trouvé.
+)
+
+::bcdedit /set useplatformtick Yes
+reg add "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\kernel" /v "GlobalTimerResolutionRequests" /t REG_DWORD /d "1" /f
+goto main
+
+:0.5
+
+::bcdedit /set useplatformtick Yes
+reg add "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\kernel" /v "GlobalTimerResolutionRequests" /t REG_DWORD /d "1" /f
+
+REM --- Télécharger l'exécutable dans le dossier du .bat s'il n'existe pas ---
+set "DOWNLOADED=0"
+if not exist "%BAT_DIR%%EXE_NAME%" (
+    set "DOWNLOADED=1"
+    echo [INFO] Telechargement de %EXE_NAME%...
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -Uri '%EXE_URL%' -OutFile '%BAT_DIR%%EXE_NAME%' -UseBasicParsing"
+)
+
+REM --- Si PowerShell a échoué, essayer avec curl ---
+if not exist "%BAT_DIR%%EXE_NAME%" (
+    curl -L -s -o "%BAT_DIR%%EXE_NAME%" "%EXE_URL%"
+)
+
+REM --- Vérifier si l'exécutable existe ---
+if not exist "%BAT_DIR%%EXE_NAME%" (
+    echo [ERREUR] Impossible de telecharger %EXE_NAME% dans %BAT_DIR%
+    echo Verifiez votre connexion internet.
+    pause
+    exit /b
+)
+
+REM --- Copier vers C:\ ---
+REM echo [INFO] Copie de %EXE_NAME% vers C:\
+copy /Y "%BAT_DIR%%EXE_NAME%" "%TARGET_EXE%" >nul
+if errorlevel 1 (
+    echo [ERREUR] Impossible de copier %EXE_NAME% vers C:\
+    pause
+    exit /b
+)
+
+REM --- Supprimer le fichier téléchargé (la copie dans C:\ reste) ---
+if "%DOWNLOADED%"=="1" (
+    del /F /Q "%BAT_DIR%%EXE_NAME%" >nul 2>&1
+)
+REM --- Créer le raccourci ---
+REM echo [INFO] Création du raccourci dans le démarrage automatique...
+powershell -NoProfile -Command "$ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut('%SHORTCUT%'); $s.TargetPath = '%TARGET_EXE%'; $s.Arguments = '--resolution 5070 --no-console'; $s.WorkingDirectory = 'C:\'; $s.WindowStyle = 1; $s.Save()"
+goto main
+
+:restore
+
+REG DELETE "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\kernel" /v GlobalTimerResolutionRequests /f >nul 2>&1
+
+REM 1. Tuer le processus si en cours
+tasklist /FI "IMAGENAME eq %EXE_NAME%" | find /I "%EXE_NAME%" >nul
+if not errorlevel 1 (
+     REM echo [INFO] Processus %EXE_NAME% détecté, arrêt en cours...
+    taskkill /F /IM "%EXE_NAME%" >nul
+) else (
+     echo [INFO] Aucun processus %EXE_NAME% trouvé.
+)
+
+REM 2. Supprimer l’exécutable
+if exist "%TARGET_EXE%" (
+    del /F /Q "%TARGET_EXE%"
+     REM echo [OK] Fichier %TARGET_EXE% supprimé.
+) else (
+     echo [INFO] Fichier %TARGET_EXE% introuvable.
+)
+
+REM 3. Supprimer le raccourci
+if exist "%SHORTCUT%" (
+    del /F /Q "%SHORTCUT%"
+    REM echo [OK] Raccourci supprimé.
+) else (
+     echo [INFO] Aucun raccourci trouvé.
+)
+
+echo [OK] Restauration terminée.
+pause
+
+goto main
 :opti2
 
 ::goto exitmsg
@@ -1166,6 +1293,15 @@ exit
 
 :exitmsg1
 endlocal
+
+del /f /s /q "%TEMP%\*" >nul 2>&1
+
+echo echo Deleting temporary folders...
+
+for /d %%D in ("%TEMP%\*") do (
+    rd /s /q "%%D" 2>nul
+)
+
 cls
 echo Adrob tala 3la TikTok w matnssach follow
 pause

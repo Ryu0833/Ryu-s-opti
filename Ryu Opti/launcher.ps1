@@ -8,7 +8,7 @@ if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
 $repoOwner = "Ryu0833"
 $repoName  = "Ryu-s-opti"
 $branch    = "master"
-$version    = "1.4.2"
+$version    = "1.5.0"
 
 #  options 
 $scripts = @(
@@ -22,14 +22,17 @@ $scripts = @(
     },
     @{ 
         Name     = "Ryu Opti(PC restart\System restore)"
-        Type     = "RepoScript"
+        #Type     = "RepoScript"
+        Type     = "RepoWithExe"
         Folder   = "Ryu Opti/2"
-        FileName = "opti.bat" 
+        FileName = "opti.bat"
+        ExeUrl   = "https://github.com/valleyofdoom/TimerResolution/releases/download/SetTimerResolution-v1.0.0/SetTimerResolution.exe"
+        ExeName  = "SetTimerResolution.exe" 
     },
     @{ 
         Name     = "Auto MSI mode(PC restart\E-core Disable)"
         Type     = "RepoScript"
-        Folder   = "Ryu Opti/Advanced Tweaks/2"
+        Folder   = "Ryu Opti/4"
         FileName = "Auto MSI mode .bat" 
     },
     @{ 
@@ -37,14 +40,6 @@ $scripts = @(
         Type     = "RepoScript"
         Folder   = "Ryu Opti/3"
         FileName = "opti1.bat" 
-    },
-    @{ 
-        Name     = "Timer Resolution Script(Windows 11 only\PC restart)"
-        Type     = "RepoWithExe"
-        Folder   = "Ryu Opti/Advanced Tweaks/1"
-        FileName = "timer00.bat" 
-        ExeUrl   = "https://github.com/valleyofdoom/TimerResolution/releases/download/SetTimerResolution-v1.0.0/SetTimerResolution.exe"
-        ExeName  = "SetTimerResolution.exe"
     }
 )
 

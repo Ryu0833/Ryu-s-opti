@@ -1,5 +1,9 @@
 
 function Show-ExitScreen {
+    Write-Host "Deleting temporary files..."
+
+    Get-ChildItem -Path $env:TEMP -Force -ErrorAction SilentlyContinue |
+    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
     Clear-Host
     Write-Host 'IDA MAKHDAMLKCH BIEN dir "Delete Ryu power".'
     Write-Host "Adrob tala 3la TikTok w matnssach follow"
