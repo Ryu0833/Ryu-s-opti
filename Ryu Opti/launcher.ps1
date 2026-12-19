@@ -8,7 +8,7 @@ if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
 $repoOwner = "Ryu0833"
 $repoName  = "Ryu-s-opti"
 $branch    = "master"
-$version    = "1.5.0"
+$version    = "1.5.1"
 
 #  options 
 $scripts = @(
@@ -30,10 +30,10 @@ $scripts = @(
         ExeName  = "SetTimerResolution.exe" 
     },
     @{ 
-        Name     = "Auto MSI mode(PC restart\E-core Disable)"
+        Name     = "Auto Device Policy(PC restart\E-core Disable)"
         Type     = "RepoScript"
         Folder   = "Ryu Opti/4"
-        FileName = "Auto MSI mode .bat" 
+        FileName = "Auto Device Policy.bat" 
     },
     @{ 
         Name     = "Ryu Tuto"

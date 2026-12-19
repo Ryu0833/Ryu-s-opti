@@ -189,7 +189,7 @@ reg add "HKLM\SOFTWARE\Microsoft\Input" /v "InputServiceEnabled" /t REG_DWORD /d
 reg add "HKLM\SOFTWARE\Microsoft\Input" /v "InputServiceEnabled" /t REG_DWORD /d 0 /f
 reg add "HKLM\SOFTWARE\Microsoft\Input" /v "InputServiceEnabledForCCI" /t REG_DWORD /d 0 /f
 
-::reg add "HKLM\SYSTEM\CurrentControlSet\Services\TextInputManagementService\Parameters" /v "ServiceDll" /t REG_EXPAND_SZ /d %SystemRoot%\System32\MSCTF.dll /f
+reg add "HKLM\SYSTEM\CurrentControlSet\Services\TextInputManagementService\Parameters" /v "ServiceDll" /t REG_EXPAND_SZ /d %SystemRoot%\System32\MSCTF.dll /f
 
 reg add "HKCU\Software\Microsoft\GameBar" /v "AutoGameModeEnabled" /t REG_DWORD /d 1 /f
 reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" /v LetAppsRunInBackground /t REG_DWORD /d 0 /f
@@ -209,7 +209,7 @@ bcdedit /set usephysicaldestination No
 
 bcdedit /set usefirmwarepcisettings No
 
-bcdedit /deletevalue disabledynamictick 
+::bcdedit /deletevalue disabledynamictick 
 ::bcdedit /set useplatformclock false
 bcdedit /deletevalue useplatformclock
 bcdedit /deletevalue useplatformtick
@@ -261,34 +261,53 @@ Reg add "HKLM\SYSTEM\CurrentControlSet\Control\FileSystem" /v "NtfsDisableLastAc
 ::Reg add "HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard" /v "EnableVirtualizationBasedSecurity" /t REG_DWORD /d "0" /f
 Reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v "DisablePagingExecutive" /t REG_DWORD /d "1" /f
 
-::pagefile=RAM
-::@powershell -command "$ramMB = [math]::Floor((Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum).Sum / 1MB); Set-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management' -Name 'PagingFiles' -Value @(\"c:\pagefile.sys $ramMB $ramMB\") -Type MultiString -Force"
 
-reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v "PagingFiles" /t REG_SZ /d "?:\pagefile.sys" /f
+del /f /s /q "%windir%\temp\*" >nul 2>&1
+del /f /s /q "%SystemRoot%\Prefetch\*" >nul 2>&1
+
+cls
+echo KHAWI ESPACE TA3 C !!!!!!!!!!!!
+pause
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command ^
+"$ErrorActionPreference = 'Stop'; ^
+try { ^
+    $ramMB = [math]::Floor((Get-CimInstance Win32_PhysicalMemory ^| Measure-Object -Property Capacity -Sum).Sum / 1MB); ^
+    $freeMB = [math]::Floor((Get-PSDrive -Name C).Free / 1MB); ^
+    $path = 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management'; ^
+    if ($ramMB -le 8192) { ^
+        if ($freeMB -ge 32768) { $sizeMB = 16384 } else { $sizeMB = 0 } ^
+    } else { ^
+        if ($freeMB -ge ($ramMB * 2)) { $sizeMB = $ramMB } else { $sizeMB = 0 } ^
+    }; ^
+    $auto = ($sizeMB -eq 0); ^
+    Get-CimInstance Win32_ComputerSystem ^| Set-CimInstance -Property @{AutomaticManagedPagefile = $auto}; ^
+    if (-not $auto) { ^
+        Set-ItemProperty -Path $path -Name PagingFiles -Value @('C:\pagefile.sys ' + $sizeMB + ' ' + $sizeMB) -Type MultiString -Force ^
+    }; ^
+    exit 0 ^
+} catch { ^
+    Write-Host $_.Exception.Message; ^
+    exit 1 ^
+}"
+
+if errorlevel 1 (
+    echo Pagefile configuration failed.
+) else (
+    echo Pagefile configuration completed successfully. Restart the PC to apply it.
+)
+
+goto optin
+
+
+
+:optin
 reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v "ExistingPageFile" /t REG_SZ /d "C:\pagefile.sys" /f
 
 Reg add "HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl" /v "PriorityControl" /t REG_DWORD /d "32" /f
-Reg add "HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl" /v "Win32PrioritySeparation" /t REG_DWORD /d "38" /f
-
-netsh interface tcp set global autotuninglevel=enable
-
-cls
-echo compititf player ?
-echo  1 - yes
-echo  2 - no 
-
-echo ================================
-set /p choice="Select number: "
-
-if "%choice%"=="1" goto :opti01
-if "%choice%"=="2" goto opti1
-
-:opti01
-
-netsh interface tcp set global autotuninglevel=disable
-
 Reg add "HKLM\SYSTEM\CurrentControlSet\Control\PriorityControl" /v "Win32PrioritySeparation" /t REG_DWORD /d "36" /f
 
+netsh interface tcp set global autotuninglevel=enable
 
 ::powershell -Command "$timer = Get-PnpDevice -Class System | Where-Object {$_.FriendlyName -like '*High precision event timer*'}; foreach ($m in $timer) { Disable-PnpDevice -InstanceId $m.InstanceId -Confirm:$false }"
 
@@ -297,8 +316,6 @@ bcdedit /set disabledynamictick yes
 ::bcdedit /set useplatformtick Yes
 ::bcdedit /set tscsyncpolicy enhanced
 
-::8gb8gb
-reg add "HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management" /v "PagingFiles" /t REG_SZ /d "C:\pagefile.sys 8192 16384" /f
 
 :: 1. Set Visual Effects radio button to "Custom"
 reg add "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects" /v VisualFXSetting /t REG_DWORD /d 3 /f
@@ -483,7 +500,36 @@ Reg add "HKCU\Control Panel\Mouse" /v "MouseAccel" /t REG_SZ /d "0" /f
 Reg add "HKCU\Control Panel\Mouse" /v "MouseSpeed" /t REG_SZ /d "-" /f 
 Reg add "HKCU\Control Panel\Mouse" /v "MouseThreshold1" /t REG_SZ /d "0" /f 
 Reg add "HKCU\Control Panel\Mouse" /v "MouseThreshold2" /t REG_SZ /d "0" /f 
-::Reg add "HKCU\Control Panel\Mouse" /v "RawMouseThrottleDuration" /t REG_DWORD /d "20" /f
+Reg add "HKCU\Control Panel\Mouse" /v "RawMouseThrottleDuration" /t REG_DWORD /d "20" /f
+
+
+:: Audio Priority Boost
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\HDAudBus\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+
+:: Mouse Priority Boost
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\mouclass\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\mouhid\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\NDIS\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+
+
+:: Keyboard Priority Boost
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\kbdhid\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+
+:: DirectX Kernel Priority Boost
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DXGKrnl\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\dxgmms2\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+
+:: USB Controller Priority Boost
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\USBHUB3\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\USBXHCI\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+::REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Wdf01000\Parameters" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+
+
+::REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\USBHUB3\Parameters\Wdf" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
+::REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\USBXHCI\Parameters\Wdf" /v ThreadPriority /t REG_DWORD /d 0x0000001f /f >nul
 
 
 setlocal EnableExtensions EnableDelayedExpansion
@@ -534,7 +580,61 @@ endlocal
 
 gpupdate /force
 
+
+call :GpuPriority
+
+pause
 goto main
+
+
+rem ============ GPU ThreadPriority - start ============
+:GpuPriority
+cls
+setlocal EnableExtensions DisableDelayedExpansion
+set "ROOT=HKLM\SYSTEM\CurrentControlSet\Services"
+set "AMD_PREFIX=amduw23g"
+set "NV_SERVICE=nvlddmkm"
+set "PRIORITY=0x1f"
+
+echo === AMD ===
+set "FOUND=0"
+for /f "delims=" %%K in ('reg query "%ROOT%" /k /f "%AMD_PREFIX%" 2^>nul ^| findstr /b /i "HKEY_"') do call :GpuCheck "%%K"
+if "%FOUND%"=="0" echo No AMD GPU found.
+echo.
+
+echo === NVIDIA ===
+set "FOUND=0"
+call :GpuCheck "%ROOT%\%NV_SERVICE%"
+if "%FOUND%"=="0" echo No NVIDIA GPU found.
+echo.
+
+endlocal
+exit /b
+
+:GpuCheck
+set "KEY=%~1"
+set "DESC="
+for /f "tokens=2,*" %%A in ('reg query "%KEY%\Video" /v DeviceDesc 2^>nul ^| findstr /i "DeviceDesc"') do set "DESC=%%B"
+if not defined DESC exit /b
+
+set "FOUND=1"
+set "GPU=%DESC:*;=%"
+
+echo Key : %KEY%
+echo GPU : %GPU%
+echo Old value, if any:
+reg query "%KEY%\Parameters" /v ThreadPriority 2>nul | findstr /i "ThreadPriority"
+
+reg add "%KEY%\Parameters" /v ThreadPriority /t REG_DWORD /d %PRIORITY% /f >nul
+if errorlevel 1 goto :GpuFailed
+echo [OK] ThreadPriority set to %PRIORITY%. Restart the PC.
+exit /b
+
+:GpuFailed
+echo [ERROR] Could not write the value.
+exit /b
+rem ============ GPU ThreadPriority - end ============
+
 
 
 cls
@@ -936,6 +1036,7 @@ goto main
 
 ::TIMERRRRRR########################################################################################################################################################################################################################################################
 :timer11
+cls
 setlocal enabledelayedexpansion
 
 REM --- Définir les chemins ---
@@ -1063,33 +1164,7 @@ goto main
 
 
 
-:: Audio Priority Boost
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\HDAudBus\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
 
-:: Mouse Priority Boost
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\mouclass\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\mouhid\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\NDIS\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-
-
-:: Keyboard Priority Boost
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\kbdhid\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-
-:: DirectX Kernel Priority Boost
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\DXGKrnl\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\dxgmms2\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-
-:: USB Controller Priority Boost
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\USBHUB3\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\USBXHCI\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-::REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Wdf01000\Parameters" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-
-
-::REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\USBHUB3\Parameters\Wdf" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
-::REG ADD "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\USBXHCI\Parameters\Wdf" /v ThreadPriority /t REG_DWORD /d 0x00000018 /f >nul
 
 gpupdate /force
 

@@ -744,13 +744,14 @@ do {
     Write-Host ""
     Write-Host "----------------------------------------------------------------------------------------------------------------------------------------------------------"
     Write-Host " [A]   AUTO-OPTIMIZE ALL : Dedicated Display Core + SMT thread, Shared Non-Display P-Cores + SMT threads (Always Excludes Core 0)" -ForegroundColor Green
-    Write-Host " [B]   MANUAL SETUP ALL  : Guided step-by-step setup for every device (you choose whether to include the SMT thread)" -ForegroundColor Yellow
+    # Write-Host " [B]   MANUAL SETUP ALL  : Guided step-by-step setup for every device (you choose whether to include the SMT thread)" -ForegroundColor Yellow
     Write-Host " [C]   RE-CHECK DEVICES  : Re-check every device States" -ForegroundColor Cyan
     Write-Host " [R]   RESET ALL DEVICES : Revert devices to INF default MSI state, clear priority/core affinity" -ForegroundColor Red
     Write-Host " [1-N] SELECT DEVICE ID  : Edit a single specific device directly" -ForegroundColor White
     Write-Host " [Q]   QUIT SCRIPT" -ForegroundColor Gray
     Write-Host "----------------------------------------------------------------------------------------------------------------------------------------------------------"
-    $selection = Read-Host "Choice (A, B, C, R, Device ID #, or Q)"
+    # $selection = Read-Host "Choice (A, B, C, R, Device ID #, or Q)"
+    $selection = Read-Host "Choice (A, C, R, Device ID #, or Q)"
     
     if ($selection -eq 'Q' -or $selection -eq 'q') {
         Write-Host "Deleting temporary files..."
