@@ -21,7 +21,7 @@ set /p choice="Select number: "
 
 if "%choice%"=="0" goto exitmsg1
 if "%choice%"=="1" goto opti0  
-if "%choice%"=="2" goto nett
+if "%choice%"=="2" goto nett0
 if "%choice%"=="3" goto Bopti  
 if "%choice%"=="4" goto timer11
 
@@ -651,7 +651,7 @@ if "%choice%"=="2" goto opti2
 
 
 ::Network#############################################################################################################################################################################################################
-:nett
+:nett0
 
 
 Reg add "HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters" /v "DisabledComponents" /t REG_DWORD /d "32" /f
