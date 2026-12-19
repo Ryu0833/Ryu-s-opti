@@ -652,7 +652,7 @@ if "%choice%"=="2" goto opti2
 
 ::Network#############################################################################################################################################################################################################
 :nett0
-
+cls
 
 Reg add "HKLM\SYSTEM\CurrentControlSet\Services\Tcpip6\Parameters" /v "DisabledComponents" /t REG_DWORD /d "32" /f
 
