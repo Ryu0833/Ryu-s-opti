@@ -10,10 +10,10 @@ goto main
 :main
 cls
 echo rak baghi dir :
-echo  1 - Opti
-echo  2 - Network Opti
-echo  3 - Basic Optimization
-echo  4 - Timer Resolution Script (Windows 11 only\PC restart)
+echo  1 - Opti(TWEAK)
+echo  2 - Network Opti(TWEAK)
+echo  3 - Timer Resolution Script (TWEAK Only Windows 11)
+echo  4 - Basic Optimization
 echo  0 - exit 
 
 echo ================================
@@ -22,8 +22,8 @@ set /p choice="Select number: "
 if "%choice%"=="0" goto exitmsg1
 if "%choice%"=="1" goto opti0  
 if "%choice%"=="2" goto nett0
-if "%choice%"=="3" goto Bopti  
-if "%choice%"=="4" goto timer11
+if "%choice%"=="4" goto Bopti  
+if "%choice%"=="3" goto timer11
 
 ::Opti#################################################################################################################################################################################################################################
 :opti0
@@ -497,8 +497,7 @@ Reg add "HKLM\SOFTWARE\Wow6432Node\Policies\Microsoft\Windows\GameDVR" /v "Allow
 Reg add "HKLM\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters" /v "KeyboardDataQueueSize" /t REG_DWORD /d "25" /f
 Reg add "HKLM\SYSTEM\CurrentControlSet\Services\mouclass\Parameters" /v "MouseDataQueueSize" /t REG_DWORD /d "25" /f
 Reg add "HKCU\Control Panel\Mouse" /v "MouseAccel" /t REG_SZ /d "0" /f
-Reg add "HKCU\Control Panel\Mouse" /v "MouseSpeed" /t REG_SZ /d "-" /f 
-Reg add "HKCU\Control Panel\Mouse" /v "MouseHoverTime" /t REG_SZ /d "10" /f  
+Reg add "HKCU\Control Panel\Mouse" /v "MouseSpeed" /t REG_SZ /d "-" /f   
 Reg add "HKCU\Control Panel\Mouse" /v "MouseThreshold1" /t REG_SZ /d "0" /f 
 Reg add "HKCU\Control Panel\Mouse" /v "MouseThreshold2" /t REG_SZ /d "0" /f 
 Reg add "HKCU\Control Panel\Mouse" /v "RawMouseThrottleDuration" /t REG_DWORD /d "20" /f

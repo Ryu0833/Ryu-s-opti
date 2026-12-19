@@ -3,10 +3,13 @@
 # Install / first run (Admin PowerShell or Terminal):
 #   irm https://raw.githubusercontent.com/Ryu0833/Ryu-s-opti/main/Ryu%20Opti/launcheroffline.ps1 | iex
 #
-# - Run with irm | iex : downloads the repo to Desktop\Ryu Opti, saves this launcher there,
+# - Install folder is C:\Ryu Opti (NOT the Desktop). Only the "Ryu Launcher" shortcut goes on the Desktop.
+# - Run with irm | iex : downloads the repo to C:\Ryu Opti, saves this launcher there,
 #                        creates the "Ryu Launcher" Desktop shortcut, then opens the menu.
-# - Run from the folder (shortcut): always tries to sync with GitHub first;
-#                        if the update fails (no internet) it runs the local copy.
+# - Run from the folder (shortcut): always checks GitHub first.
+#                        If a NEW update is found, EVERYTHING in C:\Ryu Opti is deleted
+#                        and replaced with the fresh files from GitHub.
+#                        If there is no update (or no internet) the local copy is used as is.
 
 $selfUrl = 'https://raw.githubusercontent.com/Ryu0833/Ryu-s-opti/main/Ryu%20Opti/launcheroffline.ps1'
 $repo = 'Ryu0833/Ryu-s-opti'
@@ -26,13 +29,32 @@ if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
 $ProgressPreference = 'SilentlyContinue'
 
 $desktop = [Environment]::GetFolderPath('Desktop')
-if ($isFile) {
-    $root = $PSScriptRoot
-} else {
-    $root = Join-Path $desktop 'Ryu Opti'
-    if (!(Test-Path -LiteralPath $root)) { New-Item -ItemType Directory -Path $root | Out-Null }
+
+# Everything is installed in C:\Ryu Opti
+$root = 'C:\Ryu Opti'
+if (!(Test-Path -LiteralPath $root)) { New-Item -ItemType Directory -Path $root -Force | Out-Null }
+
+# True when this script is already the copy living in C:\Ryu Opti
+$isInstalled = $isFile -and ($PSScriptRoot -eq $root)
+
+# Hash of a whole folder tree (file names + contents), used to detect a new update
+function Get-TreeHash($dir) {
+    $base = (Resolve-Path -LiteralPath $dir).Path.TrimEnd('\')
+    $sb = New-Object System.Text.StringBuilder
+    $files = Get-ChildItem -LiteralPath $base -Recurse -File -Force | Sort-Object FullName
+    foreach ($f in $files) {
+        $rel = $f.FullName.Substring($base.Length)
+        $h = (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash
+        [void]$sb.Append($rel).Append(':').Append($h).Append(';')
+    }
+    $bytes = [Text.Encoding]::UTF8.GetBytes($sb.ToString())
+    $sha = [Security.Cryptography.SHA256]::Create()
+    return ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-', '')
 }
 
+# Returns: 'updated' (new version found, old files deleted + fresh copy installed)
+#          'current' (already the latest version, nothing touched)
+#          'failed'  (could not reach GitHub, local copy left untouched)
 function Sync-Repo {
     $tmp = Join-Path $env:TEMP 'RyuOpti_Sync'
     try {
@@ -47,15 +69,35 @@ function Sync-Repo {
                 break
             } catch {}
         }
-        if (-not $ok) { return $false }
+        if (-not $ok) { return 'failed' }
         Expand-Archive -LiteralPath $zip -DestinationPath (Join-Path $tmp 'x') -Force
         $src = Get-ChildItem (Join-Path $tmp 'x') -Directory | Select-Object -First 1
         $inner = Join-Path $src.FullName 'Ryu Opti'
-        if (!(Test-Path $inner)) { return $false }
+        if (!(Test-Path $inner)) { return 'failed' }
+
+        # Is this a new version compared to what is installed?
+        $newHash = Get-TreeHash $inner
+        $hashFile = Join-Path $root '.ryu_version'
+        $oldHash = ''
+        if (Test-Path -LiteralPath $hashFile) { $oldHash = (Get-Content -LiteralPath $hashFile -Raw).Trim() }
+        $hasLauncher = Test-Path -LiteralPath (Join-Path $root 'launcher.ps1')
+
+        if (($newHash -eq $oldHash) -and $hasLauncher) { return 'current' }
+
+        # New update found: delete EVERYTHING in the install folder, then copy the fresh files.
+        # (only the running launcher file is skipped; it is overwritten by the new copy below)
+        Write-Host "New update found - deleting old files..." -ForegroundColor Yellow
+        Get-ChildItem -LiteralPath $root -Force |
+            Where-Object { $_.Name -ne 'launcheroffline.ps1' } |
+            Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+
         & robocopy $inner $root /E /NFL /NDL /NJH /NJS /NP | Out-Null
-        return ($LASTEXITCODE -lt 8)
+        if ($LASTEXITCODE -ge 8) { return 'failed' }
+
+        Set-Content -LiteralPath $hashFile -Value $newHash -Encoding Ascii
+        return 'updated'
     } catch {
-        return $false
+        return 'failed'
     } finally {
         if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
     }
@@ -94,12 +136,17 @@ function Save-Exes($list) {
     }
 }
 
-# First run through irm | iex: keep a local copy of this launcher + create the shortcut
+# Make sure C:\Ryu Opti holds this launcher + the .bat, and the Desktop shortcut exists.
+# Runs every start (an update wipes the folder, so the .bat must be recreated).
 function Install-Local {
     $self = Join-Path $root 'launcheroffline.ps1'
     if (!(Test-Path -LiteralPath $self)) {
         try {
-            Invoke-WebRequest -UseBasicParsing -Uri $selfUrl -OutFile $self -ErrorAction Stop
+            if ($isFile) {
+                Copy-Item -LiteralPath $PSCommandPath -Destination $self -Force -ErrorAction Stop
+            } else {
+                Invoke-WebRequest -UseBasicParsing -Uri $selfUrl -OutFile $self -ErrorAction Stop
+            }
         } catch {
             Write-Host "Could not save the offline launcher: $_" -ForegroundColor Red
             return
@@ -113,23 +160,23 @@ function Install-Local {
         $sc.WorkingDirectory = $root
         $sc.Save()
     } catch {}
-    Write-Host "Offline mode installed in: $root" -ForegroundColor Green
-    Write-Host "Use the 'Ryu Launcher' shortcut on your Desktop next time." -ForegroundColor Green
-    Start-Sleep -Seconds 2
+    if (-not $isInstalled) {
+        Write-Host "Offline mode installed in: $root" -ForegroundColor Green
+        Write-Host "Use the 'Ryu Launcher' shortcut on your Desktop next time." -ForegroundColor Green
+        Start-Sleep -Seconds 2
+    }
 }
 
 Clear-Host
 Write-Host "Checking GitHub for updates..." -ForegroundColor Cyan
-$synced = Sync-Repo
-if ($synced) {
-    $status = 'Synced with GitHub (latest version)'
-    $statusColor = 'Green'
-} else {
-    $status = 'Update unavailable (offline?) - using local copy'
-    $statusColor = 'Yellow'
+$result = Sync-Repo
+switch ($result) {
+    'updated' { $status = 'New update installed (old files deleted)'; $statusColor = 'Green' }
+    'current' { $status = 'Already up to date (latest version)';      $statusColor = 'Green' }
+    default   { $status = 'Update unavailable (offline?) - using local copy'; $statusColor = 'Yellow' }
 }
-if (-not $isFile) { Install-Local }
-if ($synced) {
+Install-Local
+if ($result -ne 'failed') {
     $first = Get-Menu
     if ($first) { Save-Exes $first.Scripts }
 }

@@ -8,12 +8,12 @@ if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
 $repoOwner = "Ryu0833"
 $repoName  = "Ryu-s-opti"
 $branch    = "master"
-$version    = "1.5.1"
+$version    = "1.5.2"
 
 #  options 
 $scripts = @(
     @{ 
-        Name     = "Ryu Power"
+        Name     = "Ryu Power(TWEAK)"
         #Type     = "RepoScript"
         Type     = "RepoScriptps1"
         Folder   = "Ryu Opti/1"
@@ -21,7 +21,7 @@ $scripts = @(
         FileName = "Ryu power.ps1" 
     },
     @{ 
-        Name     = "Ryu Opti(PC restart\System restore)"
+        Name     = "Ryu Opti(TWEAK)"
         #Type     = "RepoScript"
         Type     = "RepoWithExe"
         Folder   = "Ryu Opti/2"
@@ -30,7 +30,7 @@ $scripts = @(
         ExeName  = "SetTimerResolution.exe" 
     },
     @{ 
-        Name     = "Auto Device Policy(PC restart\E-core Disable)"
+        Name     = "Auto Device Policy(TWEAK)"
         Type     = "RepoScript"
         Folder   = "Ryu Opti/4"
         FileName = "Auto Device Policy.bat" 

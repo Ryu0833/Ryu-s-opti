@@ -53,19 +53,16 @@ When you run the interactive launcher, you can choose from the following optimiz
 &#x20; \* Executes auxiliary registry and system tweaks to refine responsiveness, background resource handling, and hardware polling consistency.
 
 
-\* Script 5: Advanced Tweaks - Auto MSI Mode (Ryu Opti/Advanced Tweaks/2/Auto MSI mode.bat)
+
+\* Script 3: Auto Device Policy (Ryu Opti/4/Auto Device Policy.bat)
 
 &#x20; \* Configures Message Signaled Interrupts (MSI/MSI-X) for critical hardware components like your GPU and USB controllers.
 
 
-\* Script 3: Shader Cache Cleanup (Ryu Opti/3/clearshader.bat)
 
-&#x20; \* Remove  GPU Shader Caches.
+\* Script 4: Ryu  TUTO (Ryu Opti/3/opti1.bat)
 
-
-\* Script 4: Timer Resolution Script + EXE (Ryu Opti/Advanced Tweaks/1/timer00.bat + SetTimerResolution.exe)
-
-&#x20; \* Automatically pulls and executes the SetTimerResolution.exe.
+&#x20; \* Ryu Tutorial youtube TikTok.... .
 
 
 
