@@ -11,18 +11,6 @@
 #                        and replaced with the fresh files from GitHub.
 #                        If there is no update (or no internet) the local copy is used as is.
 
-if (-not $env:PS_MAXIMIZED) {
-    $env:PS_MAXIMIZED = "1"
-
-    Start-Process powershell.exe -ArgumentList @(
-        "-NoProfile",
-        "-ExecutionPolicy", "Bypass",
-        "-File", "`"$PSCommandPath`""
-    ) -WindowStyle Maximized
-
-    exit
-}
-
 
 $selfUrl = 'https://raw.githubusercontent.com/Ryu0833/Ryu-s-opti/main/Ryu%20Opti/launcheroffline.ps1'
 $repo = 'Ryu0833/Ryu-s-opti'
@@ -31,9 +19,9 @@ $isFile = [bool]$PSCommandPath
 # Relaunch as Administrator if needed
 if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     if ($isFile) {
-        Start-Process PowerShell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
+        Start-Process PowerShell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs -WindowStyle Maximized
     } else {
-        Start-Process PowerShell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command `"irm '$selfUrl' | iex`"" -Verb RunAs
+        Start-Process PowerShell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Command `"irm '$selfUrl' | iex`"" -Verb RunAs -WindowStyle Maximized
     }
     exit
 }
@@ -166,7 +154,7 @@ function Install-Local {
         }
     }
     $bat = Join-Path $root 'Ryu Launcher Offline.bat'
-    Set-Content -LiteralPath $bat -Value "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -File `"%~dp0launcheroffline.ps1`"" -Encoding Ascii
+    Set-Content -LiteralPath $bat -Value "@echo off`r`npowershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Maximized -File `"%~dp0launcheroffline.ps1`"" -Encoding Ascii
     try {
         $sc = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desktop 'Ryu Launcher.lnk'))
         $sc.TargetPath = $bat

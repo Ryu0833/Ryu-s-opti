@@ -1,19 +1,7 @@
 
-if (-not $env:PS_MAXIMIZED) {
-    $env:PS_MAXIMIZED = "1"
-
-    Start-Process powershell.exe -ArgumentList @(
-        "-NoProfile",
-        "-ExecutionPolicy", "Bypass",
-        "-File", "`"$PSCommandPath`""
-    ) -WindowStyle Maximized
-
-    exit
-}
-
 # Automatically check and relaunch as Administrator if not already elevated
 if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Start-Process PowerShell -ArgumentList "-ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
+    Start-Process PowerShell -ArgumentList "-ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs -WindowStyle Maximized
     exit
 }
 
