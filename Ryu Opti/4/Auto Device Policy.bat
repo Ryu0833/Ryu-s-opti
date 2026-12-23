@@ -743,7 +743,7 @@ do {
 
     Write-Host ""
     Write-Host "----------------------------------------------------------------------------------------------------------------------------------------------------------"
-    Write-Host " [A]   AUTO-OPTIMIZE ALL : Dedicated Display Core + SMT thread, Shared Non-Display P-Cores + SMT threads (Always Excludes Core 0)" -ForegroundColor Green
+    Write-Host " [A]   AUTO-OPTIMIZE ALL : Dedicated Display Physical Core, Shared Non-Display Physical P-Cores (No SMT threads, Always Excludes Core 0)" -ForegroundColor Green
     # Write-Host " [B]   MANUAL SETUP ALL  : Guided step-by-step setup for every device (you choose whether to include the SMT thread)" -ForegroundColor Yellow
     Write-Host " [C]   RE-CHECK DEVICES  : Re-check every device States" -ForegroundColor Cyan
     Write-Host " [R]   RESET ALL DEVICES : Revert devices to INF default MSI state, clear priority/core affinity" -ForegroundColor Red
@@ -837,7 +837,7 @@ do {
     }
 
     # OPTION A: AUTOMATIC OPTIMIZATION ROUTINE
-    # Every device that gets a core assignment receives the physical core AND its SMT sibling thread.
+    # Every device that gets a core assignment is locked to the physical core ONLY (the SMT sibling thread is never included).
     if ($selection -eq 'A' -or $selection -eq 'a') {
         Clear-Host
         Write-Host "==================================================================================" -ForegroundColor Cyan
@@ -885,7 +885,7 @@ do {
         Write-Host "Eligible P-Cores : Physical Cores ($($allEligiblePCores.PhysicalCoreIndex -join ', ')) [$coreZeroMsg]" -ForegroundColor Gray
         Write-Host "Core Map         : $(Get-CoreMapString -Cpu $cpu)  (Physical=[Logical threads])" -ForegroundColor Gray
         if ($cpu.HasSMT) {
-            Write-Host "SMT Threads      : Each assigned device is locked to its physical core + the SMT sibling thread" -ForegroundColor Gray
+            Write-Host "SMT Threads      : NOT used - each assigned device is locked to its physical core only (SMT sibling thread left free)" -ForegroundColor Gray
         }
         
         $uniqueGPUCores = ($displayAssignedCores.Values.PhysicalCoreIndex | Select-Object -Unique) -join ', '
@@ -929,7 +929,7 @@ do {
             $targetCoreObj = $displayAssignedCores[$dev.PNPID]
             if ($null -ne $targetCoreObj) {
                 $targetPhysIdx  = $targetCoreObj.PhysicalCoreIndex
-                $targetLogCores = @($targetCoreObj.LogicalCores)
+                $targetLogCores = @($targetCoreObj.PrimaryLogicalCore)   # physical core only - SMT sibling thread is NOT included
 
                 Set-ItemProperty -Path $dev.RegPrioPath -Name "DevicePolicy" -Value 4 -Type DWord -Force
                 $coreBytes = Get-AssignmentSetBytes -cores $targetLogCores
@@ -1046,7 +1046,7 @@ do {
 
                 if ($null -ne $targetCoreObj) {
                     $targetPhysIdx  = $targetCoreObj.PhysicalCoreIndex
-                    $targetLogCores = @($targetCoreObj.LogicalCores)
+                    $targetLogCores = @($targetCoreObj.PrimaryLogicalCore)   # physical core only - SMT sibling thread is NOT included
 
                     Set-ItemProperty -Path $dev.RegPrioPath -Name "DevicePolicy" -Value 4 -Type DWord -Force
                     $coreBytes = Get-AssignmentSetBytes -cores $targetLogCores

@@ -1,6 +1,12 @@
 @echo Off
+
+if not "%1"=="MAX" (
+    start "" /MAX cmd /c "%~f0" MAX
+    exit
+)
 setlocal EnableExtensions EnableDelayedExpansion
 
+ 
 echo Ryu Optimization for Windows (Dont Forget the Restore Point)
 pause
 

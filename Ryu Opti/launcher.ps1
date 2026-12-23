@@ -1,3 +1,16 @@
+
+if (-not $env:PS_MAXIMIZED) {
+    $env:PS_MAXIMIZED = "1"
+
+    Start-Process powershell.exe -ArgumentList @(
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "`"$PSCommandPath`""
+    ) -WindowStyle Maximized
+
+    exit
+}
+
 # Automatically check and relaunch as Administrator if not already elevated
 if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Start-Process PowerShell -ArgumentList "-ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
@@ -8,7 +21,7 @@ if (!([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]:
 $repoOwner = "Ryu0833"
 $repoName  = "Ryu-s-opti"
 $branch    = "master"
-$version    = "1.5.2"
+$version    = "1.5.3"
 
 #  options 
 $scripts = @(

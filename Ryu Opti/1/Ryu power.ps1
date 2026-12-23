@@ -1,4 +1,15 @@
 
+if (-not $env:PS_MAXIMIZED) {
+    $env:PS_MAXIMIZED = "1"
+
+    Start-Process powershell.exe -ArgumentList @(
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "`"$PSCommandPath`""
+    ) -WindowStyle Maximized
+
+    exit
+}
 function Show-ExitScreen {
     Write-Host "Deleting temporary files..."
 

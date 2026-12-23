@@ -11,6 +11,19 @@
 #                        and replaced with the fresh files from GitHub.
 #                        If there is no update (or no internet) the local copy is used as is.
 
+if (-not $env:PS_MAXIMIZED) {
+    $env:PS_MAXIMIZED = "1"
+
+    Start-Process powershell.exe -ArgumentList @(
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "`"$PSCommandPath`""
+    ) -WindowStyle Maximized
+
+    exit
+}
+
+
 $selfUrl = 'https://raw.githubusercontent.com/Ryu0833/Ryu-s-opti/main/Ryu%20Opti/launcheroffline.ps1'
 $repo = 'Ryu0833/Ryu-s-opti'
 $isFile = [bool]$PSCommandPath
